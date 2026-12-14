@@ -31,3 +31,5 @@ Store Region > Store State > Store City > Store Name
 
 - Use the **Big Buys Data Model** in the Context Hub workspace.
 - https://staging.sigmacomputing.io/context-hub/data-model/Big-Buys-Data-Model-3R6ZoVIfMTCk5p0qB2dkJh
+- For any question about **store performance**, use the **Store Analytics** data model instead.
+- https://staging.sigmacomputing.io/context-hub/data-model/Store-Analytics-4mcnp04vo4d4uuOn2SoA0O
