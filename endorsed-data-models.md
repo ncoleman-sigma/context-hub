@@ -3,7 +3,6 @@ title: Endorsed Data Models
 owner: ncoleman-sigma
 last_reviewed: 2026-12-14
 related:
-  - retail.md
 ---
 
 # Endorsed Data Models
