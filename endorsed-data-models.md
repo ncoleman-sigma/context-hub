@@ -4,7 +4,6 @@ owner: ncoleman-sigma
 last_reviewed: 2026-12-14
 related:
   - retail.md
-  - big_buys_context.md
 ---
 
 # Endorsed Data Models
