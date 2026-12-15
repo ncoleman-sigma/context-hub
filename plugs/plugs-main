@@ -1,0 +1,120 @@
+# Store Analytics: Data Model Context
+
+**Data model:** Store Analytics (endorsed)
+**Element:** Combined (`TFT5G4xP8-`)
+**Data model ID:** `8f312dbc-f8b1-4f26-a73c-3cc059d265e2`
+**URL:** https://staging.sigmacomputing.io/context-hub/data-model/Store-Analytics-4mcnp04vo4d4uuOn2SoA0O
+
+## Primary Use Case
+
+**Store Analytics is the primary use case for this data model.** Use it to answer questions about in-store sales performance: revenue, units sold, product mix, store and regional performance, and customer demographics.
+
+## Business Background
+
+Plugs Electronics is a major retailer in the US that sells electronics devices. The data in this model is **sales through their stores**.
+
+Plugs stores also fill a large number of **online orders that are fulfilled from the local store**. Those orders are attributed to the store that fulfilled them, so they are part of store sales.
+
+## Fiscal Calendar
+
+Plugs operates on a fiscal calendar that **starts on February 1 and ends on January 31 of the following calendar year**.
+
+| Fiscal Quarter | Months |
+|---|---|
+| Q1 | Feb – Apr |
+| Q2 | May – Jul |
+| Q3 | Aug – Oct |
+| Q4 | Nov – Jan |
+
+**Date rules**
+
+- "This year", "last quarter", "YTD" and similar time phrases always mean **fiscal** periods unless the user says "calendar".
+- The fiscal year is named for the calendar year in which it starts. FY2026 runs Feb 1, 2026 to Jan 31, 2027. Confirm this naming convention with the model owner if a user asks about a specific fiscal year label.
+- The date field for all time filtering is **Date** (the date the order was placed).
+
+## Rules
+
+1. **Always use the Store Revenue metric. Do not try to recalculate revenue.**
+2. **There is no inventory data in this model.** Do not answer questions about stock levels, on-hand quantity, or availability. Say the model does not contain inventory data.
+
+## Metrics
+
+| Metric | ID | Formula | Notes |
+|---|---|---|---|
+| **Store Revenue** | `6r-J3Z6BxS` | `Sum([Quantity] * [Price])` | The only revenue measure. Always use this. |
+| Store Cost of Goods Sold | `mEa5au2BO1` | `Sum([Quantity] * [Price]) - Sum([Quantity] * [Cost])` | See the caveat below. |
+| Store Profit | `ed3vVLvcZK` | `[Store Revenue] - [Store Cost of Goods Sold]` | See the caveat below. |
+
+> **Caveat to review:** As defined, "Store Cost of Goods Sold" equals revenue minus cost, which is gross profit. "Store Profit" then equals revenue minus that value, which is total cost. The two names look swapped relative to their formulas. Confirm the intended definitions with the model owner before reporting either metric.
+
+Query example: `SELECT metric('6r-J3Z6BxS', t) FROM "datamodel"."TFT5G4xP8-" t`
+
+## Synonyms
+
+| Term | Synonyms |
+|---|---|
+| **SKU Number** | Item Number, Model Number, Product Code |
+| **Quantity** | Amount Sold, Order Amount |
+| **Store Revenue** | Sales, Amount Sold, Revenue |
+
+"Amount Sold" appears under both Quantity and Store Revenue. Treat it as a unit count (Quantity) when the question is about units or "how many", and as dollars (Store Revenue) when the question is about money or "how much". Ask for clarification if it is unclear.
+
+## Columns (element: Combined)
+
+### Order and Product
+
+| Column | Type | Description |
+|---|---|---|
+| Order Number | integer | Unique number associated with an order |
+| Date | datetime | Date the order was placed |
+| Sku Number | text | Unique alphanumeric stock keeping unit code that identifies a product |
+| Quantity | integer | Quantity of products ordered |
+| Price | number | Price of a single product SKU |
+| Cost | number | Cost of a single product SKU |
+| Product Type | text | Product type |
+| Product Family | text | Product family |
+| Product Name | text | Product name |
+
+### Customer
+
+| Column | Type | Description |
+|---|---|---|
+| Customer Name | text | Customer name |
+| Cust Key | integer | Unique code that identifies a customer |
+
+**Customer demographics (Gender, Age Group):** customer information such as gender and age group is part of the underlying data (`SE_DEMO_DB.RETAIL_DEMO.D_CUSTOMER`: Cust Gender, Cust Age, Age Group with values 18-35, 36-55 and 56+, plus Cust Type, Civil Status and Loyalty Program). **These columns are not currently exposed in the Combined element.** Only Customer Name and Cust Key are. To use demographic fields in this model, add them to the element by joining D_CUSTOMER on Cust Key.
+
+### Store
+
+| Column | Type | Description |
+|---|---|---|
+| Store Name | text | Store name |
+| Store Key | integer | Unique code that identifies a store |
+| Store Region | text | Store region |
+| Store State | text | Store state |
+| Store City | text | Store city |
+| Store Zip Code | text | Store zip code |
+| Store County | text | Store county |
+| Store Latitude | number | Store latitude |
+| Store Longitude | number | Store longitude |
+| Store Open Date | datetime | Date the store first opened |
+| Last Layout Update | datetime | Date the store layout was last updated |
+| Store Size | text | Small, medium or large |
+| Monthly Rent Cost | integer | Monthly rent in USD |
+| Number of Employees | integer | Number of store employees |
+| Online Ordering | text | Type of online ordering available |
+| Selling Square Footage | integer | Square footage allocated for selling space |
+| Total Square Footage | integer | Total store square footage |
+
+## Example Questions This Model Can Answer
+
+- What was Store Revenue by region this fiscal year?
+- Which product families grew the most versus last fiscal quarter?
+- What are the top 10 stores by Store Revenue YTD?
+- How many units of each product type were sold in Q4?
+- How does Store Revenue per square foot vary by store size?
+
+## Out of Scope
+
+- Inventory, stock levels, replenishment or availability (no inventory data)
+- Revenue calculated any way other than the Store Revenue metric
